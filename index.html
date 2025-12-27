@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nourish | Connect & Share Food</title>
+    <meta name="description" content="Nourish connects people with excess food to those in need nearby.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Top Navigation (Desktop) -->
+    <nav class="navbar glass">
+        <div class="logo" onclick="app.setView('landing')">
+            <i class="fa-solid fa-leaf text-primary"></i> NOURISH
+        </div>
+        <div class="nav-actions desktop-only">
+            <button class="icon-btn" onclick="app.toggleTheme()">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <button class="icon-btn profile-icon-btn" onclick="app.setView('profile')">
+                <i class="fa-solid fa-user"></i>
+            </button>
+        </div>
+        <div class="nav-actions mobile-only">
+            <button class="icon-btn" onclick="app.toggleTheme()">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Floating Emojis Background -->
+    <div id="floating-container"></div>
+
+    <div class="app-container">
+
+        <!-- View: Landing -->
+        <div id="view-landing" class="view active">
+            <section class="hero">
+                <h1>Share Food,<br><span class="highlight">Nourish Life.</span></h1>
+                <p>Connect with your community to share excess food and reduce waste. Simple, fast, and impactful.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-lg" onclick="app.setView('donate')">
+                        <i class="fa-solid fa-circle-plus"></i> Give Food
+                    </button>
+                    <button class="btn btn-secondary btn-lg" onclick="app.setView('feed')">
+                        <i class="fa-solid fa-map-location-dot"></i> Find Food
+                    </button>
+                </div>
+            </section>
+
+            <section class="stats-preview">
+                <div class="stat-card">
+                    <h3>12k+</h3>
+                    <p>Meals Saved</p>
+                </div>
+                <div class="stat-card">
+                    <h3>850</h3>
+                    <p>Active Local Donors</p>
+                </div>
+                <div class="stat-card">
+                    <h3>4.2t</h3>
+                    <p>CO2 Prevented</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- View: Donate Form (Refined) -->
+        <div id="view-donate" class="view">
+            <div class="header-row">
+                <h2>Give Food</h2>
+                <div class="step-indicator">Step 1 of 1</div>
+            </div>
+            <div class="form-card glass">
+                <form id="donate-form" onsubmit="app.submitDonation(event)">
+
+                    <!-- Photo Upload Area -->
+                    <div class="upload-area" onclick="document.getElementById('food-img').click()">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p>Tap to upload food photo</p>
+                        <span class="text-xs text-muted">Supports JPG, PNG</span>
+                        <input type="file" id="food-img" hidden accept="image/*">
+                    </div>
+
+                    <!-- Food Title -->
+                    <div class="form-group">
+                        <label>What's on the menu?</label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fa-solid fa-utensils"></i></span>
+                            <input type="text" id="food-name" placeholder="E.g., Fresh Homemade Lasagna" required>
+                        </div>
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="form-group">
+                        <label>Tags</label>
+                        <div class="tag-selector">
+                            <input type="checkbox" name="tags" value="veg" id="tag-veg" class="tag-check" hidden>
+                            <label for="tag-veg" class="tag-chip">🥬 Veg</label>
+
+                            <input type="checkbox" name="tags" value="hot" id="tag-hot" class="tag-check" hidden>
+                            <label for="tag-hot" class="tag-chip">🔥 Hot</label>
+
+                            <input type="checkbox" name="tags" value="packaged" id="tag-packaged" class="tag-check"
+                                hidden>
+                            <label for="tag-packaged" class="tag-chip">📦 Packaged</label>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label>Details & Quantity</label>
+                        <div class="input-group">
+                            <textarea id="food-desc" rows="3" placeholder="Describe the food, expiry time, portions..."
+                                style="padding-left:1rem;"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="form-group">
+                        <label>Pickup Location</label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fa-solid fa-location-dot"></i></span>
+                            <input type="text" id="location-text" placeholder="Detecting location..." readonly>
+                            <button type="button" class="btn-input-action" onclick="app.refreshLocation()">
+                                <i class="fa-solid fa-crosshairs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary full-width btn-xl">
+                        Publish Donation <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- View: Feed -->
+        <div id="view-feed" class="view">
+            <div class="header-row">
+                <h2>Find Food</h2>
+                <div class="location-status" id="user-location-display">Locating...</div>
+            </div>
+
+            <!-- New Search Bar -->
+            <div class="search-container glass">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="feed-search" placeholder="Search for apples, bread..."
+                    onkeyup="app.handleSearch(this.value)">
+            </div>
+
+            <div class="filter-scroll">
+                <button class="filter-chip active" onclick="app.filterFeed('all')">All</button>
+                <button class="filter-chip" onclick="app.filterFeed('veg')">🥬 Veg</button>
+                <button class="filter-chip" onclick="app.filterFeed('hot')">🔥 Hot Meals</button>
+                <button class="filter-chip" onclick="app.filterFeed('fruits')">🍎 Fruits</button>
+                <button class="filter-chip" onclick="app.filterFeed('meats')">🥩 Meat</button>
+            </div>
+
+            <div class="donations-grid" id="donations-list">
+                <!-- Items injected via JS -->
+            </div>
+        </div>
+
+        <!-- View: Profile (NEW) -->
+        <div id="view-profile" class="view">
+            <div class="profile-header">
+                <div class="avatar-circle">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <h2>You</h2>
+                <p class="text-muted">Community Hero</p>
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat-mini">
+                    <span class="stat-val" id="p-meals">0</span>
+                    <span class="stat-label">Shared</span>
+                </div>
+                <div class="stat-mini">
+                    <span class="stat-val">5</span>
+                    <span class="stat-label">Badges</span>
+                </div>
+            </div>
+
+            <h3>Your Impact</h3>
+            <div class="impact-card glass">
+                <div class="impact-row">
+                    <i class="fa-solid fa-tree text-success"></i>
+                    <span>You've saved roughly <strong>12kg</strong> of CO2!</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top:2rem;">Settings</h3>
+            <div class="settings-list">
+                <div class="setting-item" onclick="app.toggleTheme()">
+                    <i class="fa-solid fa-moon"></i>
+                    <span>Dark Mode</span>
+                </div>
+                <div class="setting-item text-danger">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log Out</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="app.setView('landing')" data-target="landing">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="app.setView('feed')" data-target="feed">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Find</span>
+        </div>
+        <div class="nav-item fab-wrapper" onclick="app.setView('donate')" data-target="donate">
+            <div class="fab"><i class="fa-solid fa-plus"></i></div>
+        </div>
+        <div class="nav-item" onclick="app.setView('profile')" data-target="profile">
+            <i class="fa-solid fa-user"></i>
+            <span>Me</span>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content glass">
+            <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+            <h3>Thank You!</h3>
+            <p>Your donation is now visible to the community.</p>
+            <button class="btn btn-primary full-width" onclick="app.closeModal()">Awesome</button>
+        </div>
+    </div>
+
+    <div id="chat-modal" class="modal">
+        <div class="modal-content glass chat-content">
+            <div class="chat-header">
+                <h3>Chat</h3>
+                <button class="icon-btn-sm" onclick="app.closeChat()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="chat-body" id="chat-messages">
+                <div class="msg received">Hi! Is this still available?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message...">
+                <button class="btn-send" onclick="app.sendTestMessage()"><i
+                        class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
